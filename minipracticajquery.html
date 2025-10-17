@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>PRACTICA JQUERY</h1>
+    <select id="selectcurso"></select>
+    <div id="detallealumno"></div>
+    <ul id="listaalumnos"></ul>
+    <script src="js/jquery-3.7.1.js"></script>
+    <script>
+        let url = "https://apiejemplos.azurewebsites.net/";
+        $(document).ready(function(){
+            loadCursos();
+            $("#selectcurso").change(function(){
+                $("#listaalumnos").html("");
+                var año = parseInt($("#selectcurso").val());
+                var request = "api/Alumnos/FiltrarCurso/"+año;
+                $.ajax({
+                    url: url + request,
+                    type: "GET",
+                    dataType: "json",
+                    success: function(data){
+                        console.log("Leyendo alumnos del curso: "+ año)
+                        $.each(data, function(index, alumno){
+                            var nombreAlumno = alumno.nombre;
+                            var apellidoAlumno = alumno.apellidos;
+                            var idAlumno = alumno.idAlumno;
+                            var lista = $("<li>", {"text": nombreAlumno + " " + apellidoAlumno})
+                            var boton = $("<button>", {"text":"Detalles ", "value": idAlumno})
+                            lista.append(boton)
+                            $("#listaalumnos").append(lista);
+                            boton.click(function(){
+                                $("#detallealumno").html("");
+                                console.log("He pulsado un botón")
+                                var idBoton = $(this).val()
+                                var requestAlumno = "api/Alumnos/FindAlumno/" + idBoton
+                                $.ajax({
+                                    url: url + requestAlumno,
+                                    type: "GET",
+                                    dataType: "json",
+                                    success: function(data){
+                                        console.log("Success")
+                                        var html = "";
+                                        var nombre = data.nombre;
+                                        var apellidos = data.apellidos;
+                                        var id = data.idAlumno;
+                                        var imagen = data.imagen;
+                                        
+                                        html += "<h2>" + nombre + " " + apellidos +"</h2>"
+                                        html += "<h2> ID Alumno: " + id + "</h2>"
+                                        html += "<img src='" + imagen + "'style='width: 150px' 'heigth: 150px''>"
+                                            
+                                        $("#detallealumno").html(html);
+                                    }
+                                })
+                            })
+                        })
+                    }
+                })
+            })
+        })
+        //Creo un load cursos para cargar los cursos en el select
+        function loadCursos(){
+            //Creo la request para acceder a los cursos
+            let request = "api/Alumnos/Cursos";
+            //Creo la llamada a la api con el url y el request
+            $.getJSON(url+request,function(data){
+                console.log("Leyendo servicio");
+                //Hago un for each para sacar cada curso en un option del select 
+                $.each(data, function(index, curso){
+                    var option = $("<option>", {"text": curso, "value": curso});
+                    $("#selectcurso").append(option)
+                })
+            })
+
+        }
+    </script>
+</body>
+</html>
